@@ -137,6 +137,15 @@ Because the initial version is built with pure HTML5, CSS3, and JavaScript, you 
 - **Frontend Developers ("Up to JS")**: Work inside `index.html`, `pages/`, `css/`, and `js/`. You can use the `SOCIETY_DATA` array in `js/data.js` to see real KIIT society entries immediately!
 - **Fullstack Developers**: Work inside `supabase/` and `js/supabase-client.js`. Execute `supabase/schema.sql` on your Supabase project dashboard to set up the PostgreSQL tables.
 
+### 3. Searching Societies
+The schema creates a PostgreSQL full-text index and the `search_societies(keyword, domain_filter)` RPC. After applying `supabase/schema.sql`, the browser client can call it with an optional exact domain filter:
+
+```js
+const societies = await SocietyDexAPI.searchSocieties('robotics', 'Robotics');
+```
+
+The RPC searches society names, descriptions, and domains, supports unfinished word prefixes, and orders matches by relevance. When Supabase is unavailable or the RPC returns an error, the helper searches the bundled `SOCIETY_DATA` instead.
+
 ---
 
 ## 🌿 Git Collaboration & Pull Request Workflow
