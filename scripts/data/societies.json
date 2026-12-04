@@ -1,0 +1,31 @@
+
+{
+  "societies": [
+    {
+      "society_id": "001",
+      "name": "Web Development Society (eLabs)",
+      "activity": {
+        "events_last_90_days": 4,
+        "updates_last_30_days": 6
+      },
+      "events": {
+        "total_events_last_12_months": 18
+      },
+      "community": {
+        "total_members": 120,
+        "active_members": 90,
+        "followers": 1500,
+        "engaged_followers_last_30_days": 300
+      },
+      "innovation": {
+        "hackathon_wins": 3,
+        "research_papers": null,
+        "technical_projects": 5
+      },
+      "technical_skill": {
+        "technical_workshops": 8,
+        "domain_complexity": 4
+      }
+    }
+  ]
+}
