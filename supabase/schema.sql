@@ -26,6 +26,75 @@ CREATE TABLE IF NOT EXISTS public.societies (
 CREATE INDEX IF NOT EXISTS idx_societies_dex ON public.societies(dex_number);
 CREATE INDEX IF NOT EXISTS idx_societies_domain ON public.societies(domain);
 
+-- GIN index used by the society full-text search RPC below.
+CREATE INDEX IF NOT EXISTS idx_societies_search
+ON public.societies
+USING GIN (
+    to_tsvector(
+        'simple'::regconfig,
+        concat_ws(' ', name, description, domain)
+    )
+);
+
+-- Search society names, descriptions, and domains. Terms use AND semantics;
+-- the prefix query also matches incomplete final words (for live search).
+CREATE OR REPLACE FUNCTION public.search_societies(
+    keyword TEXT,
+    domain_filter TEXT DEFAULT NULL
+)
+RETURNS SETOF public.societies
+LANGUAGE plpgsql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    search_vector_query TSQUERY;
+    prefix_query TSQUERY;
+BEGIN
+    IF keyword IS NULL OR btrim(keyword) = '' THEN
+        RETURN;
+    END IF;
+
+    search_vector_query := websearch_to_tsquery('simple', keyword);
+
+    SELECT to_tsquery(
+        'simple',
+        string_agg(quote_literal(term) || ':*', ' & ' ORDER BY term)
+    )
+    INTO prefix_query
+    FROM unnest(tsvector_to_array(to_tsvector('simple', keyword))) AS terms(term);
+
+    RETURN QUERY
+    SELECT society.*
+    FROM public.societies AS society
+    WHERE (
+        to_tsvector(
+            'simple'::regconfig,
+            concat_ws(' ', society.name, society.description, society.domain)
+        ) @@ search_vector_query
+        OR to_tsvector(
+            'simple'::regconfig,
+            concat_ws(' ', society.name, society.description, society.domain)
+        ) @@ prefix_query
+    )
+    AND (
+        domain_filter IS NULL
+        OR btrim(domain_filter) = ''
+        OR lower(society.domain) = lower(btrim(domain_filter))
+    )
+    ORDER BY GREATEST(
+        ts_rank_cd(
+            to_tsvector('simple'::regconfig, concat_ws(' ', society.name, society.description, society.domain)),
+            search_vector_query
+        ),
+        ts_rank_cd(
+            to_tsvector('simple'::regconfig, concat_ws(' ', society.name, society.description, society.domain)),
+            prefix_query
+        )
+    ) DESC, society.name ASC;
+END;
+$$;
+
 -- 2. Society Stats Table (Pokémon-style stat bars)
 CREATE TABLE IF NOT EXISTS public.society_stats (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
