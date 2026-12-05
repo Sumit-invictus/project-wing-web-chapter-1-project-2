@@ -137,7 +137,23 @@ Because the initial version is built with pure HTML5, CSS3, and JavaScript, you 
 - **Frontend Developers ("Up to JS")**: Work inside `index.html`, `pages/`, `css/`, and `js/`. You can use the `SOCIETY_DATA` array in `js/data.js` to see real KIIT society entries immediately!
 - **Fullstack Developers**: Work inside `supabase/` and `js/supabase-client.js`. Execute `supabase/schema.sql` on your Supabase project dashboard to set up the PostgreSQL tables.
 
-### 3. Searching Societies
+### 3. Checking Database Integrity
+The database test script checks Dex number format, required values, stat boundaries, foreign keys and delete cascades, and the configured row-level security (RLS) policies. It uses temporary test records and rolls them back.
+
+After applying `supabase/schema.sql` to a Supabase database, run from the project folder with `psql` (set `DATABASE_URL` to your database connection string):
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/data_integrity.sql
+```
+
+In PowerShell, use:
+
+```powershell
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f .\supabase\tests\data_integrity.sql
+```
+
+The script exits with an error and identifies failed assertions if a check fails. It requires the Supabase `auth` schema and the tables defined by `supabase/schema.sql`.
+### 4. Searching Societies
 The schema creates a PostgreSQL full-text index and the `search_societies(keyword, domain_filter)` RPC. After applying `supabase/schema.sql`, the browser client can call it with an optional exact domain filter:
 
 ```js
