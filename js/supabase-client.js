@@ -47,7 +47,43 @@ async function getSocietyById(id) {
   return all.find(s => s.id === id || s.dexNumber === `#${id}`) || all[0];
 }
 
+/**
+ * Search societies through the PostgreSQL search_societies RPC.
+ * Uses the bundled dataset when Supabase is not configured or the RPC fails.
+ */
+async function searchSocieties(keyword, domainFilter = null) {
+  const query = typeof keyword === 'string' ? keyword.trim() : '';
+  if (!query) return [];
+  const requestedDomain = typeof domainFilter === 'string' ? domainFilter.trim() : '';
+
+  if (supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient.rpc('search_societies', {
+        keyword: query,
+        domain_filter: requestedDomain || null
+      });
+      if (!error && Array.isArray(data)) return data;
+      if (error) console.warn('Society search RPC failed; using local data:', error.message);
+    } catch (e) {
+      console.warn('Society search RPC failed; using local data:', e);
+    }
+  }
+
+  const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const societies = typeof SOCIETY_DATA !== 'undefined' ? SOCIETY_DATA : [];
+  return societies.filter(society => {
+    const domain = society.domain || '';
+    if (requestedDomain && domain.toLocaleLowerCase() !== requestedDomain.toLocaleLowerCase()) return false;
+    const searchableText = [society.name, society.description, domain, society.dexNumber, society.dex_number]
+      .filter(Boolean)
+      .join(' ')
+      .toLocaleLowerCase();
+    return terms.every(term => searchableText.includes(term));
+  });
+}
+
 window.SocietyDexAPI = {
   getSocieties,
-  getSocietyById
+  getSocietyById,
+  searchSocieties
 };

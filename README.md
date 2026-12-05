@@ -153,6 +153,14 @@ psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f .\supabase\tests\data_integrity.s
 ```
 
 The script exits with an error and identifies failed assertions if a check fails. It requires the Supabase `auth` schema and the tables defined by `supabase/schema.sql`.
+### 4. Searching Societies
+The schema creates a PostgreSQL full-text index and the `search_societies(keyword, domain_filter)` RPC. After applying `supabase/schema.sql`, the browser client can call it with an optional exact domain filter:
+
+```js
+const societies = await SocietyDexAPI.searchSocieties('robotics', 'Robotics');
+```
+
+The RPC searches society names, descriptions, and domains, supports unfinished word prefixes, and orders matches by relevance. When Supabase is unavailable or the RPC returns an error, the helper searches the bundled `SOCIETY_DATA` instead.
 
 ---
 

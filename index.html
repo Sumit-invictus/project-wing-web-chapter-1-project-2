@@ -1,27 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="KIIT SocietyDex — A Pokémon-inspired society discovery platform for KIIT University. Gotta Know 'Em All!" />
   <title>KIIT SocietyDex | Gotta Know 'Em All</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/cards.css">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/cards.css" />
 </head>
 <body>
-  <!-- Pokédex Header & Navigation (To be implemented by UI/HTML team) -->
-  <header id="header">
-    <h1>🎮 KIIT SocietyDex</h1>
-    <p>Explore. Discover. Join.</p>
+
+  <!-- ================= CLASSIC RED POKÉDEX TOP BANNER ================= -->
+  <header id="header" class="pokedex-header" role="banner">
+    <div class="header-container">
+      
+      <!-- Signature Pokédex LED Indicator Lights -->
+      <div class="pokedex-leds" aria-hidden="true">
+        <span class="led-cyan-pulse" title="System Active"></span>
+        <div class="led-status-group">
+          <span class="led-dot led-red"></span>
+          <span class="led-dot led-yellow"></span>
+          <span class="led-dot led-green"></span>
+        </div>
+      </div>
+
+      <!-- Header Branding -->
+      <a href="index.html" class="brand-logo" aria-label="KIIT SocietyDex Home">
+        <div class="brand-text">
+          <h1>🎮 KIIT SocietyDex</h1>
+          <p class="tagline">Gotta Know 'Em All — KIIT Edition</p>
+        </div>
+      </a>
+
+      <!-- Quick Navigation -->
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <button type="button" id="squadToggleBtn" class="nav-btn" aria-label="View My Squad Bookmarks">
+          ⭐ My Squad <span id="squadCount" class="badge-count">0</span>
+        </button>
+      </nav>
+    </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main id="app">
-    <!-- Search and Filter Bar will be injected here -->
-    <section id="search-section"></section>
+  <!-- ================= MAIN CONTENT CONTAINER ================= -->
+  <main id="app" class="main-container">
 
-    <!-- SocietyDex Card Grid will be dynamically rendered here -->
-    <section id="society-grid"></section>
+    <!-- Search and Filter Bar -->
+    <section id="search-section" class="search-section" aria-label="Search and Filter Societies">
+      <div class="search-bar-wrapper">
+        <label for="searchInput" class="sr-only">Search societies by name, keyword, or Dex number</label>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search by society name, keyword, or Dex # (e.g., #001, Robotics)..."
+          autocomplete="off"
+        />
+        <button type="button" id="clearSearchBtn" class="clear-btn" aria-label="Clear search" hidden>
+          ✕
+        </button>
+      </div>
+
+      <!-- Domain Filter Chips Container -->
+      <div id="filterChipsContainer" class="filter-chips" role="group" aria-label="Filter societies by domain">
+        <button type="button" class="filter-chip active" data-domain="all" aria-pressed="true">🌐 All</button>
+        <button type="button" class="filter-chip" data-domain="Tech" aria-pressed="false">⚡ Tech</button>
+        <button type="button" class="filter-chip" data-domain="AI/ML" aria-pressed="false">🧠 AI/ML</button>
+        <button type="button" class="filter-chip" data-domain="Robotics" aria-pressed="false">⚙️ Robotics</button>
+        <button type="button" class="filter-chip" data-domain="Creative" aria-pressed="false">📷 Creative</button>
+        <button type="button" class="filter-chip" data-domain="Sound" aria-pressed="false">🎵 Sound</button>
+        <button type="button" class="filter-chip" data-domain="Arts" aria-pressed="false">💃 Arts</button>
+        <button type="button" class="filter-chip" data-domain="Sports" aria-pressed="false">🏆 Sports</button>
+        <button type="button" class="filter-chip" data-domain="Business" aria-pressed="false">💰 Business</button>
+        <button type="button" class="filter-chip" data-domain="Social" aria-pressed="false">🌱 Social</button>
+      </div>
+    </section>
+
+    <!-- SocietyDex Card Grid -->
+    <section class="society-grid-section" aria-label="KIIT Societies Directory">
+      <h2 class="sr-only">Society Entries</h2>
+      <div id="societyGrid" class="society-grid" aria-live="polite">
+        <!-- SocietyDex cards will be dynamically rendered here by js/app.js -->
+      </div>
+      <div id="emptyState" class="empty-state" hidden>
+        <p>No societies found matching your search. Try another keyword or domain!</p>
+      </div>
+    </section>
+
   </main>
+
+  <!-- ================= ACCESSIBLE FOOTER ================= -->
+  <footer class="pokedex-footer" role="contentinfo">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <p><strong>🎮 KIIT SocietyDex</strong> — Gotta Know 'Em All — KIIT Edition</p>
+        <p class="footer-note">A student-built Pokédex for exploring KIIT University clubs and societies.</p>
+      </div>
+
+      <nav class="footer-links" aria-label="Campus Directories and Submission Info">
+        <div class="footer-col">
+          <h3>Campus Directories</h3>
+          <ul>
+            <li><a href="https://kiit.ac.in/" target="_blank" rel="noopener noreferrer">KIIT University Official</a></li>
+            <li><a href="https://ksac.kiit.ac.in/" target="_blank" rel="noopener noreferrer">KSAC (Student Activity Centre)</a></li>
+            <li><a href="#societyGrid">All Societies Directory</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Society Submissions</h3>
+          <ul>
+            <li><a href="mailto:societydex@kiit.ac.in?subject=New%20Society%20Submission">Submit a New Society</a></li>
+            <li><a href="mailto:societydex@kiit.ac.in?subject=Update%20Society%20Info">Request Info Update</a></li>
+            <li><a href="https://github.com/TeamElabsWork/project-wing-web-chapter-1-project-2" target="_blank" rel="noopener noreferrer">Contribute on GitHub</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </footer>
 
   <!-- Scripts -->
   <script src="js/data.js"></script>

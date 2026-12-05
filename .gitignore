@@ -57,3 +57,7 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+
+
+/scripts/output/society_stats.json
